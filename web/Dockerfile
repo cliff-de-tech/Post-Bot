@@ -1,24 +1,25 @@
 # LinkedIn Post Bot - Frontend Dockerfile
-# Build: docker build -t linkedin-bot-frontend --build-arg NEXT_PUBLIC_API_URL=https://api.example.com .
+# Build: docker build -f web/Dockerfile -t linkedin-bot-frontend --build-arg NEXT_PUBLIC_API_URL=https://api.example.com .
 # Run:   docker run -p 3000:3000 linkedin-bot-frontend
 
 # Stage 1: Dependencies
 FROM node:20-alpine AS deps
-WORKDIR /app
+WORKDIR /app/web
 
 # Copy package files
-COPY package.json package-lock.json* ./
+COPY web/package.json web/package-lock.json ./
 
 # Install dependencies
 RUN npm ci
 
 # Stage 2: Build
 FROM node:20-alpine AS builder
-WORKDIR /app
+WORKDIR /app/web
 
 # Copy dependencies from deps stage
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY --from=deps /app/web/node_modules ./node_modules
+COPY web/ ./
+COPY shared/contracts/ ../shared/contracts/
 
 # Build arguments for environment variables
 ARG NEXT_PUBLIC_API_URL
@@ -44,9 +45,9 @@ RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copy built application
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder /app/web/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/web/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/web/.next/static ./.next/static
 
 # Switch to non-root user
 USER nextjs

@@ -121,3 +121,18 @@ Generated types are saved to `shared/contracts/index.d.ts` and imported in `src/
 3. Commit your changes (`git commit -m 'Add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+### Build the standalone Docker image
+
+Run from the repository root so Next.js can resolve the shared API types:
+
+```bash
+docker build -f web/Dockerfile \
+  --build-arg NEXT_PUBLIC_API_URL=https://postbot-api.onrender.com \
+  --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY \
+  -t postbot-web .
+```
+
+For an existing Render frontend service, use the repository root (`.`) as the
+Docker build context and `./web/Dockerfile` as the Dockerfile path. Keep the Clerk
+secret key in Render's runtime environment, not in the Docker build arguments.

@@ -1,0 +1,12 @@
+**
+!web/
+!web/**
+!shared/
+!shared/contracts/
+!shared/contracts/**
+web/node_modules
+web/.next
+web/coverage
+web/.env*
+web/.npmrc
+web/*.tsbuildinfo

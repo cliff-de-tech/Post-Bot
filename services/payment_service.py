@@ -18,6 +18,7 @@ import hmac
 import json
 import os
 import time
+import uuid
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -429,7 +430,8 @@ async def create_checkout_session(
     if not price_id and not amount_kobo:
         raise PaymentServiceError("Provide either a plan code or amount_kobo")
 
-    reference = f"paystack_{user_id[:12]}_{int(time.time())}"
+    # Independent checkout attempts need distinct, Paystack-compatible references.
+    reference = f"paystack-{uuid.uuid4().hex}"
     callback_url = success_url or PAYSTACK_SUCCESS_URL
 
     log = logger.bind(user_id=user_id, plan_code=price_id, amount_kobo=amount_kobo, reference=reference)

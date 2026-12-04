@@ -23,7 +23,7 @@ USER appuser
 EXPOSE 8000
 
 # Production Command: Run Alembic migrations, then start Gunicorn with Uvicorn workers
-# -w ${GUNICORN_WORKERS:-2}: configurable worker count with low-memory-safe default
+# Use one worker by default on small instances; allow deployment overrides.
 # -k uvicorn.workers.UvicornWorker: Use async workers
-# --bind 0.0.0.0:8000: Listen on all interfaces
-CMD ["sh", "-c", "cd /app/backend && alembic upgrade head && cd /app && gunicorn -w ${GUNICORN_WORKERS:-2} -k uvicorn.workers.UvicornWorker backend.app:app --bind 0.0.0.0:8000"]
+# Let slow cold starts finish, and honor the host platform's service port.
+CMD ["sh", "-c", "cd /app/backend && alembic upgrade head && cd /app && exec gunicorn -w ${GUNICORN_WORKERS:-1} --timeout ${GUNICORN_TIMEOUT:-120} -k uvicorn.workers.UvicornWorker backend.app:app --bind 0.0.0.0:${PORT:-8000}"]
